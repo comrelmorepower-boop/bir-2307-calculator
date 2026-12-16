@@ -108,7 +108,8 @@ async function buildForm(d){
     page.drawText(txt,{x,y:L.H-yr[1]+(yr[1]-yr[0]-s*.72)/2,size:s,font,color:ink});}
   function digits(str,cells,yr){[...str].forEach((ch,i)=>{const w=font.widthOfTextAtSize(ch,10);page.drawText(ch,{x:cells[i]-w/2,y:L.H-yr[1]+(yr[1]-yr[0]-7.2)/2,size:10,font,color:ink});});}
   const q=QTRS[d.q];
-  digits(q.from+d.year,L.from.cells,L.from.y);digits(q.to+d.year,L.to.cells,L.to.y);
+  const mm=String(d.mon).padStart(2,'0'),last=new Date(d.year,d.mon,0).getDate();
+  digits(mm+'01'+d.year,L.from.cells,L.from.y);digits(mm+String(last)+d.year,L.to.cells,L.to.y);
   if(d.tin)digits(d.tin,L.tin.cells,L.tin.y);
   put(d.pName,L.name.x[0],L.name.x[1],L.name.y,{align:'left',size:11,pad:6});
   put(d.pAddr,L.addr.x[0],L.addr.x[1],L.addr.y,{align:'left',size:11,pad:6});
@@ -145,6 +146,7 @@ function render(){const s=subsValue();const t=$('t1');t.innerHTML='';
   const row=(a,b,cls)=>{const tr=t.insertRow();if(cls)tr.className=cls;const c1=tr.insertCell();c1.textContent=a;const c2=tr.insertCell();c2.className='n';c2.textContent=b;};
   row('Billing Month',bill.monLabel+' → '+QTRS[q].name);
   row('Total Current Bill Amount (shown as “Electricity Power Consumption” on the form)','₱ '+fmt(bill.total));
+  row('Period covered on the form',MONTHS[bill.mon-1].toUpperCase()+' 1 – '+new Date(bill.year,bill.mon,0).getDate()+', '+bill.year);
   row('EXTRACTED AMOUNTS','','sep');row('Total MORE Related Charges',fmt(bill.more));row('Total Supplier Related Charges',fmt(bill.sup));row('Total Subsidies',s==null?'— (not found)':fmt(s));row('Total System Loss Charge',fmt(bill.sys));
   if(s==null){show('msg2','err','Please confirm how to treat the missing Subsidies amount before continuing.');$('gen').disabled=true;return;}
   $('gen').disabled=false;const r=compute(bill,s);bill._r=r;
@@ -171,7 +173,7 @@ $('calc').onclick=async()=>{show('msg','',null);show('msg2','',null);$('dlrow').
 $('gen').onclick=async()=>{show('msg2','',null);$('dlrow').classList.add('hide');
   try{const tin=$('pt').value.replace(/\D/g,'');const t12=tin.length===9?tin+'000':tin;
     if(t12&&t12.length!==12)throw new Error('Payor TIN must have 9 or 12 digits (or be left blank).');
-    pdfBytes=await buildForm({q,year:bill.year,monthInQuarter:bill.mon-(q-1)*4,r:bill._r,tin:t12,pName:$('pn').value.trim(),pAddr:$('pa').value.trim()});
+    pdfBytes=await buildForm({q,year:bill.year,mon:bill.mon,monthInQuarter:bill.mon-(q-1)*4,r:bill._r,tin:t12,pName:$('pn').value.trim(),pAddr:$('pa').value.trim()});
     show('msg2','good','Form 2307 generated for the '+QTRS[q].name+' '+bill.year+'. You can now download it.');$('dlrow').classList.remove('hide');
   }catch(e){show('msg2','err','The form could not be generated: '+(e.message||e));}};
 $('dl').onclick=async()=>{const name='BIR-2307_Q'+q+'_'+bill.year+'.pdf';
