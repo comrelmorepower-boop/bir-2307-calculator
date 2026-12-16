@@ -45,7 +45,6 @@ label{font-size:.85rem;color:#5a6676;display:block}input[type=text]{width:100%;p
 <div class="tbl"><table id="t1"></table></div>
 <h2 style="margin-top:18px">Payor details (from the bill – you may correct them)</h2>
 <div class="fields"><div><label for="pt">Payor TIN</label><input type="text" id="pt"></div><div><label for="pn">Payor's name</label><input type="text" id="pn"></div><div style="grid-column:1/-1"><label for="pa">Payor's registered address</label><input type="text" id="pa"></div></div>
-<label style="margin-top:12px;display:flex;gap:8px;align-items:center;color:var(--txt);font-size:.95rem"><input type="checkbox" id="inclTotal" checked> Show the Total Current Bill Amount on its own line in Part III (under “Electricity Power Consumption”)</label>
 <div id="zeroBox" class="msg warn hide"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:.95rem"><input type="checkbox" id="zero"> No Subsidies line was found on this bill. Treat Total Subsidies as 0.00.</label></div>
 <div class="row"><button id="gen" class="ok">Generate Form 2307</button></div>
 <div id="msg2"></div>
@@ -117,8 +116,7 @@ async function buildForm(d){
   const mput=(v,rw)=>{if(mi<3)put(v,...C.m[mi],rw);}; /* the form has only 3 month columns: a 4th month is shown in the Total column only */
   const line=(rows,base,tax)=>{mput(fmt(base),rows.base);put(fmt(base),...C.tot,rows.base);put(fmt(tax),...C.tax,rows.tax);
     mput(fmt(base),rows.tot);put(fmt(base),...C.tot,rows.tot);put(fmt(tax),...C.tax,rows.tot);};
-  line({...L.inc},r.incomeBase,r.ewt);line({...L.mon},r.moneyBase,r.bt);
-  if(d.showTotal){put('Total Current Bill Amount',...C.desc,L.inc.extra,{align:'center',size:8});mput(fmt(r.total),L.inc.extra);put(fmt(r.total),...C.tot,L.inc.extra);}
+  line({...L.inc},r.total,r.ewt);line({...L.mon},r.total,r.bt);
   return await doc.save();}
 async function analyze(file){
   if(!/\.pdf$/i.test(file.name))throw new Error(MSG_BAD_FILE);
@@ -146,7 +144,7 @@ function subsValue(){return bill.sub!=null?bill.sub:($('zero').checked?0:null);}
 function render(){const s=subsValue();const t=$('t1');t.innerHTML='';
   const row=(a,b,cls)=>{const tr=t.insertRow();if(cls)tr.className=cls;const c1=tr.insertCell();c1.textContent=a;const c2=tr.insertCell();c2.className='n';c2.textContent=b;};
   row('Billing Month',bill.monLabel+' → '+QTRS[q].name);
-  row('Total Current Bill Amount (transferred separately)','₱ '+fmt(bill.total));
+  row('Total Current Bill Amount (shown as “Electricity Power Consumption” on the form)','₱ '+fmt(bill.total));
   row('EXTRACTED AMOUNTS','','sep');row('Total MORE Related Charges',fmt(bill.more));row('Total Supplier Related Charges',fmt(bill.sup));row('Total Subsidies',s==null?'— (not found)':fmt(s));row('Total System Loss Charge',fmt(bill.sys));
   if(s==null){show('msg2','err','Please confirm how to treat the missing Subsidies amount before continuing.');$('gen').disabled=true;return;}
   $('gen').disabled=false;const r=compute(bill,s);bill._r=r;
@@ -173,7 +171,7 @@ $('calc').onclick=async()=>{show('msg','',null);show('msg2','',null);$('dlrow').
 $('gen').onclick=async()=>{show('msg2','',null);$('dlrow').classList.add('hide');
   try{const tin=$('pt').value.replace(/\D/g,'');const t12=tin.length===9?tin+'000':tin;
     if(t12&&t12.length!==12)throw new Error('Payor TIN must have 9 or 12 digits (or be left blank).');
-    pdfBytes=await buildForm({q,year:bill.year,monthInQuarter:bill.mon-(q-1)*4,r:bill._r,tin:t12,pName:$('pn').value.trim(),pAddr:$('pa').value.trim(),showTotal:$('inclTotal').checked});
+    pdfBytes=await buildForm({q,year:bill.year,monthInQuarter:bill.mon-(q-1)*4,r:bill._r,tin:t12,pName:$('pn').value.trim(),pAddr:$('pa').value.trim()});
     show('msg2','good','Form 2307 generated for the '+QTRS[q].name+' '+bill.year+'. You can now download it.');$('dlrow').classList.remove('hide');
   }catch(e){show('msg2','err','The form could not be generated: '+(e.message||e));}};
 $('dl').onclick=async()=>{const name='BIR-2307_Q'+q+'_'+bill.year+'.pdf';
