@@ -44,7 +44,7 @@ label{font-size:.85rem;color:#5a6676;display:block}input[type=text]{width:100%;p
 <section class="card hide" id="res"><h2>Steps 2–4 – Extracted data and computation</h2>
 <div class="tbl"><table id="t1"></table></div>
 <h2 style="margin-top:18px">Payor details (from the bill – you may correct them)</h2>
-<div class="fields"><div><label for="pt">Payor TIN</label><input type="text" id="pt" maxlength="17" inputmode="numeric" placeholder="up to 14 digits"></div><div><label for="pn">Payor's name</label><input type="text" id="pn"></div><div style="grid-column:1/-1"><label for="pa">Payor's registered address</label><input type="text" id="pa"></div></div>
+<div class="fields"><div><label for="pt">Payor TIN</label><input type="text" id="pt" maxlength="14" inputmode="numeric" placeholder="up to 14 digits"></div><div><label for="pn">Payor's name</label><input type="text" id="pn"></div><div style="grid-column:1/-1"><label for="pa">Payor's registered address</label><input type="text" id="pa"></div></div>
 <div id="zeroBox" class="msg warn hide"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:.95rem"><input type="checkbox" id="zero"> No Subsidies line was found on this bill. Treat Total Subsidies as 0.00.</label></div>
 <div class="row"><button id="gen" class="ok">Generate Form 2307</button></div>
 <div id="msg2"></div>
@@ -157,7 +157,7 @@ function render(){const s=subsValue();const t=$('t1');t.innerHTML='';
   row('MORE + Supplier + Subsidies',fmt(r.more)+' + '+fmt(r.sup)+' + '+fmt(s));
   row('Total Money Payments Subject to Withholding of Business Tax',fmt(r.moneyBase),'tot');row('5% Business Tax Withheld (Tax Withheld for the Quarter)',fmt(r.bt),'tot');}
 $('zero').onchange=render;
-const fmtTin=v=>{const d=v.replace(/\D/g,'').slice(0,14);return [d.slice(0,3),d.slice(3,6),d.slice(6,9),d.slice(9,14)].filter(Boolean).join('-');};
+const fmtTin=v=>v.replace(/\D/g,'').slice(0,14); /* digits only, dashes ignored */
 $('pt').oninput=e=>{e.target.value=fmtTin(e.target.value);};
 $('calc').onclick=async()=>{show('msg','',null);show('msg2','',null);$('dlrow').classList.add('hide');$('calc').disabled=true;$('calc').textContent='Reading…';
   try{const b=await analyze(file);const miss=missingList(b);
