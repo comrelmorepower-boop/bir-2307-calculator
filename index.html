@@ -115,7 +115,7 @@ async function buildForm(d){
   put(d.pAddr,L.addr.x[0],L.addr.x[1],L.addr.y,{align:'left',size:11,pad:6});
   const mi=d.monthInQuarter-1,C=L.col,r=d.r;
   const mput=(v,rw)=>{if(mi<3)put(v,...C.m[mi],rw);}; /* the form has only 3 month columns: a 4th month is shown in the Total column only */
-  const line=(rows,base,tax)=>{mput(fmt(base),rows.base);put(fmt(base),...C.tot,rows.base);put(fmt(tax),...C.tax,rows.tax);
+  const line=(rows,base,tax)=>{mput(fmt(base),rows.base);put(fmt(base),...C.tot,rows.base);put(fmt(tax),...C.tax,rows.base);
     mput(fmt(base),rows.tot);put(fmt(base),...C.tot,rows.tot);put(fmt(tax),...C.tax,rows.tot);};
   line({...L.inc},r.total,r.ewt);line({...L.mon},r.total,r.bt);
   return await doc.save();}
