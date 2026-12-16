@@ -44,7 +44,7 @@ label{font-size:.85rem;color:#5a6676;display:block}input[type=text]{width:100%;p
 <section class="card hide" id="res"><h2>Steps 2–4 – Extracted data and computation</h2>
 <div class="tbl"><table id="t1"></table></div>
 <h2 style="margin-top:18px">Payor details (from the bill – you may correct them)</h2>
-<div class="fields"><div><label for="pt">Payor TIN</label><input type="text" id="pt"></div><div><label for="pn">Payor's name</label><input type="text" id="pn"></div><div style="grid-column:1/-1"><label for="pa">Payor's registered address</label><input type="text" id="pa"></div></div>
+<div class="fields"><div><label for="pt">Payor TIN</label><input type="text" id="pt" maxlength="20" placeholder="9, 12 or 14 digits"></div><div><label for="pn">Payor's name</label><input type="text" id="pn"></div><div style="grid-column:1/-1"><label for="pa">Payor's registered address</label><input type="text" id="pa"></div></div>
 <div id="zeroBox" class="msg warn hide"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:.95rem"><input type="checkbox" id="zero"> No Subsidies line was found on this bill. Treat Total Subsidies as 0.00.</label></div>
 <div class="row"><button id="gen" class="ok">Generate Form 2307</button></div>
 <div id="msg2"></div>
@@ -95,7 +95,7 @@ const L={H:936,fs:9,
   col:{m:[[216.5,287.5],[287.5,360.5],[360.5,432.5]],tot:[432.5,503],tax:[503,588],desc:[18,174]},
   from:{y:[111.6,128],cells:[156.4,170.3,184.1,198,211.6,225.3,239,252.7]},
   to:{y:[111.6,128],cells:[400.8,414.7,428.5,442.4,456.3,470.2,484,497.8]},
-  tin:{y:[266.5,283.4],cells:[212.2,226,239.8, 263,276.8,290.6, 313.7,327.5,341.3, 364.3,378.1,391.9]},
+  tin:{y:[266.5,283.4],cells:[212.2,226,239.8, 263,276.8,290.6, 313.7,327.5,341.3, 364.3,378.1,391.9,405.7,419.5]},
   name:{x:[33.7,584.4],y:[295.2,312]},addr:{x:[34.2,529],y:[325.4,342.3]}};
 async function buildForm(d){
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
@@ -172,7 +172,7 @@ $('calc').onclick=async()=>{show('msg','',null);show('msg2','',null);$('dlrow').
   $('calc').textContent='Calculate';$('calc').disabled=!file;};
 $('gen').onclick=async()=>{show('msg2','',null);$('dlrow').classList.add('hide');
   try{const tin=$('pt').value.replace(/\D/g,'');const t12=tin.length===9?tin+'000':tin;
-    if(t12&&t12.length!==12)throw new Error('Payor TIN must have 9 or 12 digits (or be left blank).');
+    if(t12&&t12.length!==12&&t12.length!==14)throw new Error('Payor TIN must have 9, 12 or 14 digits (or be left blank).');
     pdfBytes=await buildForm({q,year:bill.year,mon:bill.mon,monthInQuarter:bill.mon-(q-1)*4,r:bill._r,tin:t12,pName:$('pn').value.trim(),pAddr:$('pa').value.trim()});
     show('msg2','good','Form 2307 generated for the '+QTRS[q].name+' '+bill.year+'. You can now download it.');$('dlrow').classList.remove('hide');
   }catch(e){show('msg2','err','The form could not be generated: '+(e.message||e));}};
